@@ -1,0 +1,1107 @@
+@import "tailwindcss";
+
+:root {
+  --accent-copper: #EC6426;
+  --signal-red: #EC6426;
+  --signal-red-initial: #F8A91F;
+  --paper: #FFFFFF;
+  --ink: #0A0A0A;
+  --graphite: #111113;
+  --carbon: #16161B;
+  --cream: #FDE3CF;
+  --amber: #F8A91F;
+  --font-display: 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif;
+  --font-mono-ui: 'Space Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-body: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-terminal: 'Courier New', Courier, monospace;
+}
+
+html {
+  font-family: var(--font-body);
+  background-color: var(--graphite);
+  color: #F5F5F7;
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-ui-mono {
+  font-family: var(--font-mono-ui);
+}
+
+.font-terminal {
+  font-family: var(--font-terminal);
+}
+
+/* Focus rings tuned to light vs dark surfaces */
+.focus-ring-light:focus-visible {
+  outline: 2px solid var(--signal-red);
+  outline-offset: 3px;
+}
+
+.focus-ring-dark:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+
+/* Console hardware container & 3D keycap physics */
+.console-stage {
+  container-type: inline-size;
+  aspect-ratio: 1536 / 1024;
+  position: relative;
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  user-select: none;
+}
+
+.terminal-screen-recess {
+  position: absolute;
+  left: 21.8%;
+  top: 17.9%;
+  width: 56.9%;
+  height: 15.3%;
+  transform: rotate(-3deg) skewX(5deg);
+  transform-origin: center center;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.15cqw 2.1cqw 1.2cqw;
+  pointer-events: none;
+}
+
+@keyframes caret-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.terminal-caret {
+  display: inline-block;
+  width: 0.55cqw;
+  height: 2.75cqw;
+  background-color: var(--amber);
+  vertical-align: -0.22cqw;
+  margin-left: 0.35cqw;
+  box-shadow: 0 0 8px rgba(248, 169, 31, 0.55);
+  animation: caret-blink 900ms steps(1, end) infinite;
+}
+
+.terminal-caret-solid {
+  animation: none;
+  opacity: 1;
+}
+
+/* Recessed anodized carbon switch bay seated flush inside the metal chassis bezel */
+.console-keydeck-plate {
+  position: absolute;
+  left: 18.4%;
+  top: 46.9%;
+  width: 67.2%;
+  height: 37.4%;
+  transform: rotate(-3.1deg) skewX(5.8deg);
+  transform-origin: center center;
+  border-radius: 1.7cqw;
+  background: linear-gradient(180deg, #0d0d10 0%, #151519 52%, #0b0b0e 100%);
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  box-shadow:
+    inset 0 0.55cqw 1.25cqw rgba(0, 0, 0, 0.94),
+    inset 0 -0.2cqw 0.45cqw rgba(255, 255, 255, 0.07),
+    0 0.12cqw 0.25cqw rgba(255, 255, 255, 0.05);
+  pointer-events: none;
+}
+
+/* Stationary hit box for zero hover flicker */
+.keycap-hitbox {
+  position: absolute;
+  z-index: 1;
+  transform: rotate(-3.2deg) skewX(4.8deg);
+  transform-origin: center center;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  text-decoration: none;
+  display: block;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.keycap-hitbox:hover,
+.keycap-hitbox:focus-visible,
+.keycap-hitbox[data-active-key="true"],
+.keycap-hitbox[data-popped="true"] {
+  z-index: 30;
+}
+
+.keycap-hitbox:focus-visible {
+  outline: none;
+}
+
+.keycap-hitbox:focus-visible .keycap-face {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 2px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    0 0 0 3px rgba(248, 169, 31, 0.85),
+    0 1.8cqw 0 0 var(--key-base),
+    0 2.8cqw 2.4cqw rgba(0, 0, 0, 0.72);
+}
+
+/* Anchored base inside the mechanical well */
+.keycap-base {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.05cqw;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--key-base) 92%, #000 8%) 0%,
+    var(--key-base) 55%,
+    color-mix(in srgb, var(--key-base) 72%, #000 28%) 100%
+  );
+  box-shadow:
+    inset 0 -0.25cqw 0.4cqw rgba(0, 0, 0, 0.55),
+    0 0.35cqw 0.6cqw rgba(0, 0, 0, 0.72);
+  pointer-events: none;
+}
+
+/* Mechanical switch stem revealed as keycap pops out of the socket */
+.keycap-stem {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 14%;
+  height: 54%;
+  border-radius: 0.45cqw;
+  background: linear-gradient(180deg, #1b1b20 0%, #0d0d10 100%);
+  box-shadow:
+    inset 0 0.14cqw 0.25cqw rgba(255, 255, 255, 0.14),
+    0 0.3cqw 0.5cqw rgba(0, 0, 0, 0.75);
+  opacity: 0;
+  transform: translate3d(0, 0.3cqw, 0) scaleY(0.6);
+  transform-origin: bottom center;
+  transition: transform 260ms cubic-bezier(0.22, 1.5, 0.36, 1), opacity 200ms ease;
+  pointer-events: none;
+}
+
+.keycap-hitbox:hover .keycap-stem,
+.keycap-hitbox:focus-visible .keycap-stem,
+.keycap-hitbox[data-active-key="true"] .keycap-stem {
+  opacity: 1;
+  transform: translate3d(0, -0.7cqw, 0) scaleY(1.15);
+}
+
+/* Contact shadow on well floor (compositor-only transform/opacity) */
+.keycap-shadow {
+  position: absolute;
+  inset: 0.15cqw;
+  border-radius: 1.05cqw;
+  background: rgba(0, 0, 0, 0.72);
+  transform: translateY(0.32cqw) scale(0.98);
+  transition: transform 340ms cubic-bezier(0.22, 1.55, 0.36, 1), opacity 300ms ease;
+  pointer-events: none;
+}
+
+/* Separate animation layer for idle wave & shockwave ripple — never collides with :hover transform */
+.keycap-wave-wrap {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Tactile raised keycap face (animates transform & depth cleanly on hover/press) */
+.keycap-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.0cqw;
+  background:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.04) 38%, rgba(0, 0, 0, 0.1) 100%),
+    var(--key-face);
+  color: var(--key-ink);
+  transform: translate3d(0, -0.8cqw, 0) scale(1);
+  transition:
+    transform 340ms cubic-bezier(0.22, 1.65, 0.36, 1),
+    box-shadow 340ms cubic-bezier(0.22, 1.5, 0.36, 1),
+    filter 200ms ease;
+  box-shadow:
+    inset 0 0.16cqw 0.14cqw rgba(255, 255, 255, 0.38),
+    inset 0 -0.18cqw 0.25cqw rgba(0, 0, 0, 0.22),
+    0 0.85cqw 0 0 var(--key-base),
+    0 1.15cqw 0.95cqw rgba(0, 0, 0, 0.52);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.72cqw 0.9cqw 0.72cqw;
+  text-align: left;
+  will-change: transform;
+}
+
+/* Hover / keyboard focus / shortcut hover pops keycap boldly up out of switch well */
+.keycap-hitbox:hover .keycap-face,
+.keycap-hitbox:focus-visible .keycap-face,
+.keycap-hitbox[data-active-key="true"] .keycap-face {
+  transform: translate3d(0, -4.6cqw, 0) scale(1.06);
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 0.22cqw 0.2cqw rgba(255, 255, 255, 0.52),
+    inset 0 -0.18cqw 0.25cqw rgba(0, 0, 0, 0.18),
+    0 0 0 0.14cqw rgba(253, 227, 207, 0.65),
+    0 1.85cqw 0 0 var(--key-base),
+    0 3.3cqw 2.4cqw rgba(0, 0, 0, 0.78);
+}
+
+.keycap-hitbox:hover .keycap-shadow,
+.keycap-hitbox:focus-visible .keycap-shadow,
+.keycap-hitbox[data-active-key="true"] .keycap-shadow {
+  transform: translateY(1.25cqw) scale(0.86);
+  opacity: 0.95;
+}
+
+/* Active press (mouse down or keyboard keydown) slams cleanly into switch well */
+.keycap-hitbox:active .keycap-face,
+.keycap-hitbox[data-pressed="true"] .keycap-face {
+  transform: translate3d(0, 0.25cqw, 0) scale(0.975);
+  filter: brightness(0.96);
+  box-shadow:
+    inset 0 0.12cqw 0.12cqw rgba(255, 255, 255, 0.28),
+    inset 0 -0.14cqw 0.2cqw rgba(0, 0, 0, 0.28),
+    0 0.25cqw 0 0 var(--key-base),
+    0 0.45cqw 0.55cqw rgba(0, 0, 0, 0.65);
+  transition-duration: 65ms;
+  transition-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.keycap-hitbox:active .keycap-shadow,
+.keycap-hitbox[data-pressed="true"] .keycap-shadow {
+  transition-duration: 65ms;
+  transform: translateY(0.1cqw) scale(1.02);
+  opacity: 0.55;
+}
+
+/* Dramatic spring pop-up burst when a keycap is pressed / triggered */
+@keyframes keycap-pop-burst {
+  0% {
+    transform: translate3d(0, 0.3cqw, 0) scale(0.97);
+  }
+  34% {
+    transform: translate3d(0, -5.2cqw, 0) scale(1.08);
+  }
+  66% {
+    transform: translate3d(0, -0.35cqw, 0) scale(0.99);
+  }
+  84% {
+    transform: translate3d(0, -1.6cqw, 0) scale(1.02);
+  }
+  100% {
+    transform: translate3d(0, -0.8cqw, 0) scale(1);
+  }
+}
+
+.keycap-hitbox[data-popped="true"] .keycap-face {
+  animation: keycap-pop-burst 520ms cubic-bezier(0.22, 1.55, 0.36, 1) both;
+}
+
+/* Neighboring keycap shockwave pop-up ripple on .keycap-wave-wrap */
+@keyframes keycap-wave-pop {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  36% {
+    transform: translate3d(0, -3.4cqw, 0) scale(1.045);
+  }
+  70% {
+    transform: translate3d(0, 0.5cqw, 0) scale(0.99);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.keycap-hitbox[data-wave-pop="true"] .keycap-wave-wrap {
+  animation: keycap-wave-pop 520ms cubic-bezier(0.22, 1.45, 0.36, 1) var(--ripple-delay, 0ms) both;
+}
+
+/* Idle wave animation on .keycap-wave-wrap so hover on .keycap-face always pops cleanly */
+@keyframes keycap-idle-wave {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  4.2% {
+    transform: translate3d(0, -3.1cqw, 0) scale(1.03);
+  }
+  9.0% {
+    transform: translate3d(0, 0.5cqw, 0);
+  }
+  12.6% {
+    transform: translate3d(0, -0.6cqw, 0);
+  }
+  15.8%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.console-wave-active .keycap-wave-wrap {
+  animation-name: keycap-idle-wave;
+  animation-duration: 7000ms;
+  animation-timing-function: cubic-bezier(0.22, 1.35, 0.36, 1);
+  animation-iteration-count: infinite;
+  animation-delay: var(--wave-delay, 0ms);
+}
+
+/* Marquee strip below console */
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 26s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .console-wave-active .keycap-wave-wrap {
+    animation: none !important;
+  }
+  .keycap-face,
+  .keycap-shadow,
+  .keycap-stem {
+    transition-duration: 90ms !important;
+  }
+  .keycap-hitbox:hover .keycap-face,
+  .keycap-hitbox:focus-visible .keycap-face,
+  .keycap-hitbox[data-active-key="true"] .keycap-face {
+    transform: translate3d(0, -3.4cqw, 0) scale(1.04) !important;
+  }
+  .keycap-hitbox:active .keycap-face,
+  .keycap-hitbox[data-pressed="true"] .keycap-face {
+    transform: translate3d(0, 0.2cqw, 0) scale(0.98) !important;
+  }
+  .terminal-caret {
+    animation: none !important;
+    opacity: 0.9;
+  }
+  .marquee-track {
+    animation: none !important;
+  }
+}
+
+/* React Bits TechText container */
+.tech-text {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.tech-text-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Sleek custom dark scrollbar for modal dialogs (replaces harsh bright OS scrollbar) */
+.console-modal-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(248, 169, 31, 0.35) transparent;
+}
+
+.console-modal-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.console-modal-scroll::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: 8px;
+}
+
+.console-modal-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(253, 227, 207, 0.22);
+  border-radius: 999px;
+}
+
+.console-modal-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(248, 169, 31, 0.65);
+}
+
+/* ============================================================
+   React Bits — LatticeLoader
+   ============================================================ */
+.lattice-loader {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--ll-font, 14px) * 0.62);
+  color: var(--ll-color, currentColor);
+  font-size: var(--ll-font, 14px);
+  line-height: 1.25;
+  vertical-align: middle;
+  -webkit-font-smoothing: antialiased;
+}
+
+.lattice-loader__grid {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: calc(var(--ll-n, 3) * var(--ll-cell, 6px) + (var(--ll-n, 3) - 1) * var(--ll-gap, 2px));
+  height: calc(var(--ll-n, 3) * var(--ll-cell, 6px) + (var(--ll-n, 3) - 1) * var(--ll-gap, 2px));
+}
+
+.lattice-loader__layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--ll-n, 3), var(--ll-cell, 6px));
+  grid-template-rows: repeat(var(--ll-n, 3), var(--ll-cell, 6px));
+  gap: var(--ll-gap, 2px);
+  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lattice-loader__cell {
+  width: var(--ll-cell, 6px);
+  height: var(--ll-cell, 6px);
+  border-radius: 50%;
+  background: currentColor;
+  opacity: var(--ll-idle, 0.15);
+}
+
+.lattice-loader[data-shape='square'] .lattice-loader__cell {
+  border-radius: max(1px, calc(var(--ll-cell, 6px) * 0.2));
+}
+
+.lattice-loader__run .lattice-loader__cell {
+  animation: lattice-pulse-62 var(--ll-cycle, 720ms) ease-in-out infinite both;
+}
+
+.lattice-loader__run .lattice-loader__cell[data-lit='45'] {
+  animation-name: lattice-pulse-45;
+}
+.lattice-loader__run .lattice-loader__cell[data-lit='35'] {
+  animation-name: lattice-pulse-35;
+}
+.lattice-loader__run .lattice-loader__cell[data-lit='25'] {
+  animation-name: lattice-pulse-25;
+}
+
+.lattice-loader__run .lattice-loader__cell[data-hole] {
+  animation: none;
+  opacity: 0;
+}
+
+.lattice-loader[data-glow] .lattice-loader__run {
+  filter: drop-shadow(0 0 calc(var(--ll-cell, 6px) * 0.65) var(--ll-glow, currentColor));
+}
+
+.lattice-loader[data-glow] .lattice-loader__mark {
+  filter: drop-shadow(0 0 calc(var(--ll-cell, 6px) * 0.75) var(--ll-mark-glow, var(--ll-mark, #22c55e)));
+}
+
+.lattice-loader__mark {
+  color: var(--ll-mark, #22c55e);
+  opacity: 0;
+  transform: scale(0.84);
+}
+
+.lattice-loader__mark .lattice-loader__cell {
+  opacity: 0.12;
+}
+
+.lattice-loader__mark .lattice-loader__cell[data-on] {
+  opacity: 1;
+}
+
+.lattice-loader[data-status='done'] .lattice-loader__run,
+.lattice-loader[data-status='error'] .lattice-loader__run {
+  opacity: 0;
+  transform: scale(0.88);
+}
+
+.lattice-loader[data-status='done'] .lattice-loader__mark,
+.lattice-loader[data-status='error'] .lattice-loader__mark {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.lattice-loader__label {
+  display: inline-grid;
+  align-items: center;
+}
+
+.lattice-loader__text {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity 0.28s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.lattice-loader__text[data-active] {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.lattice-loader__timer {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.62;
+  white-space: nowrap;
+}
+
+.lattice-loader__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@keyframes lattice-pulse-62 {
+  0%, 100% { opacity: var(--ll-idle, 0.15); transform: scale(0.86); }
+  22% { opacity: 1; transform: scale(1); }
+  62% { opacity: 0.9; transform: scale(0.96); }
+  82% { opacity: var(--ll-idle, 0.15); transform: scale(0.86); }
+}
+@keyframes lattice-pulse-45 {
+  0%, 100% { opacity: var(--ll-idle, 0.15); transform: scale(0.86); }
+  16% { opacity: 1; transform: scale(1); }
+  45% { opacity: 0.88; transform: scale(0.96); }
+  65% { opacity: var(--ll-idle, 0.15); transform: scale(0.86); }
+}
+@keyframes lattice-pulse-35 {
+  0%, 100% { opacity: var(--ll-idle, 0.15); transform: scale(0.86); }
+  14% { opacity: 1; transform: scale(1); }
+  35% { opacity: 0.86; transform: scale(0.96); }
+  54% { opacity: var(--ll-idle, 0.15); transform: scale(0.86); }
+}
+@keyframes lattice-pulse-25 {
+  0%, 100% { opacity: var(--ll-idle, 0.15); transform: scale(0.86); }
+  11% { opacity: 1; transform: scale(1); }
+  25% { opacity: 0.85; transform: scale(0.95); }
+  42% { opacity: var(--ll-idle, 0.15); transform: scale(0.86); }
+}
+
+/* ============================================================
+   React Bits — ScrollExpand
+   ============================================================ */
+.scroll-expand {
+  position: relative;
+  width: 100%;
+  background: #0d0d10;
+  color: #fff;
+}
+
+.scroll-expand--scroller {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+
+.scroll-expand--scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.scroll-expand__track {
+  position: relative;
+  width: 100%;
+}
+
+.scroll-expand__stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scroll-expand__frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #1d1d24 0%, #0d0d10 78%);
+  will-change: clip-path;
+}
+
+.scroll-expand__media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform-origin: center center;
+  will-change: transform;
+  user-select: none;
+  pointer-events: none;
+}
+
+.scroll-expand--contain .scroll-expand__media {
+  object-fit: contain;
+  padding: 5%;
+}
+
+.scroll-expand__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(10, 10, 14, 0.25) 0%,
+    rgba(10, 10, 14, 0.42) 50%,
+    rgba(10, 10, 14, 0.82) 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.scroll-expand__title {
+  position: relative;
+  z-index: 2;
+  padding: 0 32px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: var(--se-title-size, 64px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 0.94;
+  text-transform: uppercase;
+  color: #fde3cf;
+  text-shadow: 0 12px 44px rgba(0, 0, 0, 0.72);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.scroll-expand__hint {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  font-family: var(--font-mono-ui);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(253, 227, 207, 0.78);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.scroll-expand__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 40px 28px;
+  text-align: center;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* ============================================================
+   React Bits — BorderGlow
+   ============================================================ */
+.border-glow-card {
+  --edge-proximity: 0;
+  --cursor-angle: 45deg;
+  --edge-sensitivity: 30;
+  --color-sensitivity: calc(var(--edge-sensitivity) + 20);
+  --border-radius: 20px;
+  --glow-padding: 36px;
+  --cone-spread: 25;
+
+  position: relative;
+  border-radius: var(--border-radius);
+  isolation: isolate;
+  transform: translate3d(0, 0, 0.01px);
+  display: grid;
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: var(--card-bg, #141418);
+  overflow: visible;
+  box-shadow:
+    rgba(0, 0, 0, 0.28) 0px 10px 30px -10px,
+    rgba(0, 0, 0, 0.45) 0px 24px 60px -24px;
+}
+
+.border-glow-card::before,
+.border-glow-card::after,
+.border-glow-card > .edge-light {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transition: opacity 0.25s ease-out;
+  z-index: -1;
+}
+
+.border-glow-card:not(:hover):not(.sweep-active)::before,
+.border-glow-card:not(:hover):not(.sweep-active)::after,
+.border-glow-card:not(:hover):not(.sweep-active) > .edge-light {
+  opacity: 0;
+  transition: opacity 0.75s ease-in-out;
+}
+
+.border-glow-card::before {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--card-bg, #141418) 0 100%) padding-box,
+    linear-gradient(rgb(255 255 255 / 0%) 0% 100%) border-box,
+    var(--gradient-one, radial-gradient(at 80% 55%, #f8a91f 0px, transparent 50%)) border-box,
+    var(--gradient-two, radial-gradient(at 69% 34%, #fde3cf 0px, transparent 50%)) border-box,
+    var(--gradient-three, radial-gradient(at 8% 6%, #ec6426 0px, transparent 50%)) border-box,
+    var(--gradient-four, radial-gradient(at 41% 38%, #f8a91f 0px, transparent 50%)) border-box,
+    var(--gradient-five, radial-gradient(at 86% 85%, #fde3cf 0px, transparent 50%)) border-box,
+    var(--gradient-six, radial-gradient(at 82% 18%, #ec6426 0px, transparent 50%)) border-box,
+    var(--gradient-seven, radial-gradient(at 51% 4%, #fde3cf 0px, transparent 50%)) border-box,
+    var(--gradient-base, linear-gradient(#f8a91f 0 100%)) border-box;
+  opacity: calc((var(--edge-proximity) - var(--color-sensitivity)) / (100 - var(--color-sensitivity)));
+  mask-image: conic-gradient(
+    from var(--cursor-angle) at center,
+    black calc(var(--cone-spread) * 1%),
+    transparent calc((var(--cone-spread) + 15) * 1%),
+    transparent calc((100 - var(--cone-spread) - 15) * 1%),
+    black calc((100 - var(--cone-spread)) * 1%)
+  );
+  -webkit-mask-image: conic-gradient(
+    from var(--cursor-angle) at center,
+    black calc(var(--cone-spread) * 1%),
+    transparent calc((var(--cone-spread) + 15) * 1%),
+    transparent calc((100 - var(--cone-spread) - 15) * 1%),
+    black calc((100 - var(--cone-spread)) * 1%)
+  );
+}
+
+.border-glow-card::after {
+  border: 1px solid transparent;
+  background:
+    var(--gradient-one, radial-gradient(at 80% 55%, #f8a91f 0px, transparent 50%)) padding-box,
+    var(--gradient-two, radial-gradient(at 69% 34%, #fde3cf 0px, transparent 50%)) padding-box,
+    var(--gradient-three, radial-gradient(at 8% 6%, #ec6426 0px, transparent 50%)) padding-box,
+    var(--gradient-base, linear-gradient(#f8a91f 0 100%)) padding-box;
+  mask-image:
+    linear-gradient(to bottom, black, black),
+    radial-gradient(ellipse at 50% 50%, black 40%, transparent 65%),
+    conic-gradient(from var(--cursor-angle) at center, transparent 5%, black 15%, black 85%, transparent 95%);
+  mask-composite: subtract, add;
+  opacity: calc(var(--fill-opacity, 0.45) * (var(--edge-proximity) - var(--color-sensitivity)) / (100 - var(--color-sensitivity)));
+  mix-blend-mode: soft-light;
+}
+
+.border-glow-card > .edge-light {
+  mask-image: conic-gradient(
+    from var(--cursor-angle) at center,
+    black 2.5%,
+    transparent 10%,
+    transparent 90%,
+    black 97.5%
+  );
+  -webkit-mask-image: conic-gradient(
+    from var(--cursor-angle) at center,
+    black 2.5%,
+    transparent 10%,
+    transparent 90%,
+    black 97.5%
+  );
+  opacity: calc((var(--edge-proximity) - var(--edge-sensitivity)) / (100 - var(--edge-sensitivity)));
+  mix-blend-mode: plus-lighter;
+  pointer-events: none;
+}
+
+.border-glow-card > .edge-light::before {
+  content: '';
+  position: absolute;
+  inset: var(--glow-padding);
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px var(--glow-color, hsl(38deg 92% 58% / 100%)),
+    inset 0 0 3px 0 var(--glow-color-60, hsl(38deg 92% 58% / 60%)),
+    inset 0 0 12px 1px var(--glow-color-40, hsl(38deg 92% 58% / 40%)),
+    0 0 4px 0 var(--glow-color-60, hsl(38deg 92% 58% / 60%)),
+    0 0 18px 2px var(--glow-color-30, hsl(38deg 92% 58% / 30%));
+}
+
+.border-glow-card > .edge-light {
+  inset: calc(var(--glow-padding) * -1);
+}
+
+.border-glow-inner {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(var(--border-radius) - 1px);
+  z-index: 1;
+}
+
+/* ============================================================
+   React Bits — MaskedHeading
+   ============================================================ */
+.masked-heading {
+  position: relative;
+  display: block;
+  margin: 0;
+  width: 100%;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  overflow: hidden;
+  user-select: none;
+}
+
+.masked-heading__measure {
+  display: block;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+  padding-bottom: 0.06em;
+}
+
+.masked-heading__word {
+  position: relative;
+  display: inline-block;
+  margin-right: 0.24em;
+}
+
+.masked-heading__word:last-child {
+  margin-right: 0;
+}
+
+.masked-heading__baseline {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  vertical-align: baseline;
+}
+
+.masked-heading__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.masked-heading__reveal,
+.masked-heading__clip {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+}
+
+.masked-heading__media {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.masked-heading__source {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
+.masked-heading__tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.masked-heading__spot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.masked-heading__spot--tone {
+  backdrop-filter: saturate(0.55) brightness(0.92);
+  -webkit-backdrop-filter: saturate(0.55) brightness(0.92);
+}
+
+.masked-heading__spot--shade {
+  background: rgba(0, 0, 0, 0.14);
+}
+
+.masked-heading__outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* ============================================================
+   React Bits — OrbitImages
+   ============================================================ */
+.orbit-container {
+  position: relative;
+  margin: 0 auto;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.orbit-container[data-draggable] {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.orbit-container[data-dragging] {
+  cursor: grabbing;
+}
+
+.orbit-container[data-intro] .orbit-item,
+.orbit-container[data-intro] .orbit-path-svg {
+  opacity: 0;
+}
+
+.orbit-path-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.orbit-item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform, opacity;
+}
+
+.orbit-item[data-clickable] {
+  cursor: pointer;
+}
+
+.orbit-item-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--orbit-radius, 14%);
+  overflow: hidden;
+  border: 1px solid rgba(253, 227, 207, 0.16);
+  background: #18181d;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, calc(0.45 * var(--orbit-shadow, 0.3)));
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+
+.orbit-item:hover .orbit-item-inner,
+.orbit-item:focus-visible .orbit-item-inner {
+  transform: scale(var(--orbit-hover-scale, 1.08));
+  border-color: rgba(248, 169, 31, 0.72);
+}
+
+.orbit-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.orbit-center-content {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.orbit-center-content > * {
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lattice-loader__run .lattice-loader__cell {
+    animation: none !important;
+    opacity: 0.75;
+  }
+}
+
+/* Floating Architectural Glassmorphism Navigation Shell */
+.glass-nav-shell {
+  background: linear-gradient(
+    135deg,
+    rgba(30, 30, 38, 0.62) 0%,
+    rgba(16, 16, 22, 0.5) 52%,
+    rgba(28, 22, 18, 0.58) 100%
+  );
+  -webkit-backdrop-filter: blur(24px) saturate(200%);
+  backdrop-filter: blur(24px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(248, 169, 31, 0.12),
+    0 12px 38px rgba(0, 0, 0, 0.36);
+}
+
+.glass-nav-shell--scrolled {
+  background: linear-gradient(
+    135deg,
+    rgba(24, 24, 32, 0.74) 0%,
+    rgba(14, 14, 19, 0.66) 55%,
+    rgba(24, 19, 16, 0.72) 100%
+  );
+  -webkit-backdrop-filter: blur(28px) saturate(215%);
+  backdrop-filter: blur(28px) saturate(215%);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(248, 169, 31, 0.2),
+    0 18px 48px rgba(0, 0, 0, 0.48);
+}
+
+/* Keep anchored sections clear below the floating glassmorphism navbar */
+#projects,
+#about,
+#experience,
+#skills,
+#certifications,
+#contact {
+  scroll-margin-top: 84px;
+}
+
+
+

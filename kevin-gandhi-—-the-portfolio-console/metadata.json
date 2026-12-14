@@ -1,0 +1,8 @@
+{
+  "name": "Kevin Gandhi — The Portfolio Console",
+  "description": "Single-page engineering portfolio for Kevin Gandhi, Computer Science and Data Science undergraduate at SVKM's NMIMS MPSTME, featuring a halftone portrait turntable hero and interactive mechanical console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
